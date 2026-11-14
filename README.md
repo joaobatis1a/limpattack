@@ -5,7 +5,7 @@
 [![Demo](https://img.shields.io/badge/demo-online-FBBF24?style=flat-square)](https://limpattack.vercel.app)
 [![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
 
-> **Projeto acadêmico desenvolvido em equipe (4 pessoas), 1º lugar entre 8 equipes.**
+> **Projeto acadêmico desenvolvido em equipe (4 pessoas), 1º lugar na banca da UNIFAFIRE.**
 > Minha atuação: mecânicas de jogo e produção do trailer oficial.
 > Repositório original da equipe: [guifigueireedo/limpattack](https://github.com/guifigueireedo/limpattack)
 
