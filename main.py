@@ -584,76 +584,126 @@ class Game:
             self.clock.tick(FPS)
 
     def intro_screen(self):
-        try:
-            title_font = pygame.font.Font(resource_path("img/pixel.ttf"), 72)
-        except:
-            title_font = pygame.font.SysFont("Arial", 72, bold=True)
-        try:
-            button_font = pygame.font.Font(resource_path("img/pixel.ttf"), 36)
-        except:
-            button_font = pygame.font.SysFont("Arial", 36, bold=True)
-            
-        running_intro = True
-        button_w, button_h = 200, 50
-        button_x = (BASE_WIN_WIDTH - button_w) // 2
-        button_y = BASE_WIN_HEIGHT // 2 + 40
-        button_rect = pygame.Rect(button_x, button_y, button_w, button_h)
+        """Tela inicial: título clássico, a Nala respirando e germes espiando pelas bordas."""
+        W, H = int(BASE_WIN_WIDTH), int(BASE_WIN_HEIGHT)
+        NOITE, AZUL, AZUL2, MEDIO = (14, 36, 64), (23, 58, 95), (18, 45, 78), (54, 117, 184)
+        CLARO, AMARELO, AMARELO_H = (159, 209, 248), (254, 200, 52), (255, 226, 122)
+
+        def fonte(tam):
+            try:
+                return pygame.font.Font(resource_path("img/fonts/PixelifySans-Bold.ttf"), tam)
+            except Exception:
+                return pygame.font.SysFont("Arial", tam, bold=True)
+
+        def imagem(nome, escala):
+            try:
+                img = pygame.image.load(resource_path("img/titulo/" + nome)).convert_alpha()
+                return pygame.transform.scale(img, (round(img.get_width() * escala), round(img.get_height() * escala)))
+            except Exception:
+                return None
+
+        def com_sombra(texto, fnt, cor, sombra, desloc):
+            frente = fnt.render(texto, True, cor)
+            atras = fnt.render(texto, True, sombra)
+            surf = pygame.Surface((frente.get_width(), frente.get_height() + desloc), pygame.SRCALPHA)
+            surf.blit(atras, (0, desloc))
+            surf.blit(frente, (0, 0))
+            return surf
+
+        def forma(x, y, w, h, cor):
+            # retângulo com os cantos recortados em degrau
+            pygame.draw.rect(self.base_surface, cor, (x, y - 4, w, h + 8))
+            pygame.draw.rect(self.base_surface, cor, (x - 4, y, w + 8, h))
+
+        def caixa(rect, fundo, sombra):
+            x, y, w, h = rect
+            forma(x + 6, y + 6, w, h, sombra)
+            forma(x, y, w, h, fundo)
+
+        # textos e imagens preparados uma vez só
+        titulo = com_sombra("LimpAttack", fonte(80), AMARELO, MEDIO, 6)
+        subtitulo = fonte(20).render("Um RPG sobre higiene", True, CLARO)
+        txt_iniciar = fonte(26).render("INICIAR", True, NOITE)
+        txt_enter = fonte(16).render("Pressione ENTER", True, CLARO)
+        nala = imagem("nala_frente.png", 4)
+        germes = {n: imagem("g_" + n + ".png", 1.5) for n in ("carie", "resfriado", "mao", "caspa")}
+        estrelas = [(60, 60), (580, 80), (110, 300), (540, 280), (300, 40), (200, 420), (460, 430)]
+        botao = pygame.Rect(W // 2 - 105, 254 - 23, 210, 46)
+        area_clique = botao.inflate(12, 12)
+
         fade_out = False
         fade_alpha = 0
-        fade_surface = pygame.Surface((BASE_WIN_WIDTH, BASE_WIN_HEIGHT))
+        fade_surface = pygame.Surface((W, H))
         fade_surface.fill(BLACK)
-        
-        try:
-            bg_img = pygame.image.load(resource_path("img/tela_inicio.png")).convert()
-            bg_img = pygame.transform.scale(bg_img, (BASE_WIN_WIDTH, BASE_WIN_HEIGHT))
-        except:
-            bg_img = None
+        inicio = pygame.time.get_ticks()
+        running_intro = True
 
         while running_intro:
-            mouse_pos = self.get_scaled_mouse_pos()
-            mouse_over = button_rect.collidepoint(mouse_pos)
+            t = (pygame.time.get_ticks() - inicio) / 1000.0
+            mouse_over = area_clique.collidepoint(self.get_scaled_mouse_pos())
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
                     self.running = False
                     running_intro = False
-                if event.type == pygame.MOUSEBUTTONDOWN and mouse_over and not fade_out:
+                if not fade_out and (
+                    (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and mouse_over)
+                    or (event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE))
+                ):
                     fade_out = True
 
-            if bg_img:
-                self.base_surface.blit(bg_img, (0, 0))
-            else:
-                self.base_surface.fill((30, 30, 60))
+            tela = self.base_surface
+            tela.fill(NOITE)
+            # moldura em duas linhas
+            for recuo, cor in ((0, AZUL), (16, AZUL2)):
+                pygame.draw.rect(tela, cor, (recuo, recuo, W - recuo * 2, H - recuo * 2), 4)
+            # estrelas piscando
+            for k, (sx, sy) in enumerate(estrelas):
+                if int(t * 1.5 + k * 0.37) % 3:
+                    tam = 4 if k % 3 == 0 else 3
+                    pygame.draw.rect(tela, AMARELO if k % 4 == 0 else CLARO, (sx, sy, tam, tam))
 
-            t = pygame.time.get_ticks() / 700.0
-            float_offset = int(12 * math.sin(t))
-            c1, c2 = (254, 217, 102), (28, 69, 135)
-            interp = (math.sin(t) + 1) / 2
-            color = (int(c1[0]*interp + c2[0]*(1-interp)), int(c1[1]*interp + c2[1]*(1-interp)), int(c1[2]*interp + c2[2]*(1-interp)))
-            
-            title_surface = title_font.render("LimpAttack", True, color)
-            title_rect = title_surface.get_rect(center=(BASE_WIN_WIDTH//2, BASE_WIN_HEIGHT//2 - 80 + float_offset))
-            self.base_surface.blit(title_surface, title_rect)
+            # germes espiando nas bordas, entrando e saindo em degraus
+            def espia(fase):
+                v = math.sin(t * 1.2 + fase)
+                return round(min(1, v * 1.6) * 4) / 4 if v > 0 else 0
+            g = germes
+            if g["carie"]:
+                p = espia(0); tela.blit(g["carie"], (34, int(H - g["carie"].get_height() * p + 4)))
+            if g["resfriado"]:
+                p = espia(1.6); tela.blit(g["resfriado"], (int(W - g["resfriado"].get_width() * p - 2), 150))
+            if g["mao"]:
+                p = espia(3.2); tela.blit(g["mao"], (W - 124, int(H - g["mao"].get_height() * p + 4)))
+            if g["caspa"]:
+                p = espia(4.8); w_c = g["caspa"].get_width(); tela.blit(g["caspa"], (int(-w_c + w_c * p), 110))
 
-            cor_fundo = (28, 69, 135) if mouse_over else (58, 89, 175)
-            pygame.draw.rect(self.base_surface, (0,0,0), button_rect.move(0, 6), 0)
-            pygame.draw.rect(self.base_surface, (0,0,0), button_rect.inflate(6, 6), 0)
-            pygame.draw.rect(self.base_surface, cor_fundo, button_rect, 0)
-            highlight_rect = pygame.Rect(button_rect.x+4, button_rect.y+4, button_rect.width-8, 10)
-            pygame.draw.rect(self.base_surface, WHITE, highlight_rect, 0)
-            pygame.draw.rect(self.base_surface, (0,0,0), button_rect, 3)
-            
-            button_text = button_font.render("INICIAR", True, WHITE)
-            text_rect = button_text.get_rect(center=button_rect.center)
-            self.base_surface.blit(button_text, text_rect.move(0,-3))
-            
+            # título
+            tela.blit(titulo, titulo.get_rect(midbottom=(W // 2, 196)))
+            tela.blit(subtitulo, subtitulo.get_rect(center=(W // 2, 216)))
+
+            # a Nala respirando sobre a plataforma
+            pygame.draw.rect(tela, AZUL, (256, 444, 128, 8))
+            if nala:
+                resp = 3 if int(t * 1.6) % 2 else 0
+                tela.blit(nala, (W // 2 - nala.get_width() // 2, 444 - nala.get_height() + resp))
+
+            # botão INICIAR com borda em pixel e seta piscando
+            caixa(botao, AMARELO_H if mouse_over else AMARELO, MEDIO)
+            tx = botao.centerx - txt_iniciar.get_width() // 2 + 10
+            tela.blit(txt_iniciar, (tx, botao.centery - txt_iniciar.get_height() // 2 - 2))
+            if int(t * 2) % 2 == 0 or mouse_over:
+                ax, ay = tx - 24, botao.centery
+                pygame.draw.polygon(tela, NOITE, [(ax, ay - 9), (ax, ay + 9), (ax + 12, ay)])
+            if int(t * 1.25) % 2 == 0:
+                tela.blit(txt_enter, txt_enter.get_rect(center=(W // 2, botao.bottom + 20)))
+
             if fade_out:
                 fade_alpha = min(fade_alpha + 10, 255)
                 fade_surface.set_alpha(fade_alpha)
-                self.base_surface.blit(fade_surface, (0, 0))
+                tela.blit(fade_surface, (0, 0))
                 if fade_alpha >= 255:
                     running_intro = False
-            
+
             self._render_final_screen()
             self.clock.tick(FPS)
 
