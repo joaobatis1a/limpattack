@@ -18,6 +18,7 @@ import sys
 import random
 import math
 
+pygame.display.set_icon(pygame.image.load(resource_path("img/logo.png")))
 pygame.display.set_caption("LimpAttack")
 
 mapas = [

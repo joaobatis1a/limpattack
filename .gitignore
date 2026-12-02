@@ -2,3 +2,8 @@ __pycache__/
 sprites/__pycache__/
 *.pyc
 .venv
+
+# Build do executável (PyInstaller)
+build/
+dist/
+*.spec
