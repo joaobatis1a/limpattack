@@ -119,6 +119,8 @@ limpattack/
 │   ├── sprites_mapa1.py # um módulo por mapa (1 a 6), com o tilemap e a montagem do mapa
 │   └── tendas/          # as 5 tendas do mapa 2
 ├── img/                 # sprites, cenários, retratos e a logo (logo.png e logo.ico)
+│   ├── fonts/           # Pixelify Sans Bold e a licença dela (OFL)
+│   └── titulo/          # sprites da tela inicial
 ├── sounds/              # trilha sonora (mp3)
 └── docs/img/            # captura usada neste README
 ```
@@ -143,6 +145,8 @@ Equipe do projeto acadêmico:
 - **Pedro Bezerra**: gerente de projeto e dev front-end
 
 A sala de créditos do último mapa também tem uma placa com o nome de **Gabriel Soares**.
+
+A fonte da tela inicial é a [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), distribuída sob a SIL Open Font License; a licença está em `img/fonts/OFL.txt`.
 
 A sprite sheet da raposa (`img/character.png`) traz a marcação "Ripped By Dazz", ou seja, foi extraída de outro jogo por Dazz. A origem da arte original não está registrada no projeto.
 
