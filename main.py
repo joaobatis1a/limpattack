@@ -43,9 +43,15 @@ class Game:
     def __init__(self):
         pygame.init()
         mixer.init()
-        info = pygame.display.Info()
-        self.screen_width, self.screen_height = info.current_w, info.current_h
-        self.screen = pygame.display.set_mode((self.screen_width, self.screen_height), pygame.FULLSCREEN)
+        if TRAILER:
+            # modo de gravação: janela com ampliação inteira (2x = 1708x960), sem faixas
+            self.screen_width = int(BASE_WIN_WIDTH * TRAILER_ESCALA)
+            self.screen_height = int(BASE_WIN_HEIGHT * TRAILER_ESCALA)
+            self.screen = pygame.display.set_mode((self.screen_width, self.screen_height))
+        else:
+            info = pygame.display.Info()
+            self.screen_width, self.screen_height = info.current_w, info.current_h
+            self.screen = pygame.display.set_mode((self.screen_width, self.screen_height), pygame.FULLSCREEN)
         self.base_surface = pygame.Surface((BASE_WIN_WIDTH, BASE_WIN_HEIGHT))
         self.scale_factor = min(self.screen_width / BASE_WIN_WIDTH, self.screen_height / BASE_WIN_HEIGHT)
         self.scaled_width = int(BASE_WIN_WIDTH * self.scale_factor)
@@ -107,6 +113,26 @@ class Game:
         mixer.music.load(resource_path("sounds/limpattack_ost_base.mp3"))
         mixer.music.set_volume(1)
         mixer.music.play(-1)
+
+        if TRAILER:
+            self.aplicar_inicio_trailer()
+
+    def aplicar_inicio_trailer(self):
+        """Modo de gravação: começa no mapa, com a vida e as curas pedidas."""
+        if TRAILER_MAPA and 1 <= TRAILER_MAPA <= len(mapas):
+            self.mapa_atual_index = TRAILER_MAPA - 1
+            self.mapa_atual = mapas[self.mapa_atual_index]["tilemap"]
+            if self.mapa_atual_index == 4:
+                mixer.music.load(resource_path("sounds/limpattack_ost_rei.mp3"))
+                mixer.music.play(-1)
+        if TRAILER_VIDA is not None:
+            self.fox_hp = max(1, min(100, TRAILER_VIDA))
+        curas = {item.nome: item for item in itens_cura}
+        for nome in TRAILER_CURAS:
+            if nome in curas:
+                self.inventario_cura.append(curas[nome])
+            else:
+                print(f"[trailer] item de cura desconhecido: {nome!r}")
 
     def get_scaled_mouse_pos(self):
         mx, my = pygame.mouse.get_pos()
@@ -171,10 +197,11 @@ class Game:
         player_img = pygame.image.load(resource_path('img/nala_luta.png')).convert()
         player_img.set_colorkey((184, 200, 168))
         player_img = pygame.transform.scale(player_img, (120, 120))
-        if enemy_name == "Rei Mundiça":
-            bg_img = pygame.transform.scale(pygame.image.load(resource_path("img/boss.luta.png")), (640, 480))
-        else:
-            bg_img = pygame.transform.scale(pygame.image.load(resource_path("img/luta_bg.png")), (640, 480))
+        fundo = "img/boss.luta.png" if enemy_name == "Rei Mundiça" else "img/luta_bg.png"
+        if TRAILER:
+            # versões largas (854x480) dos fundos, só para o trailer
+            fundo = fundo.replace("img/", "img/trailer/").replace(".png", "_larga.png")
+        bg_img = pygame.transform.scale(pygame.image.load(resource_path(fundo)), (int(BASE_WIN_WIDTH), int(BASE_WIN_HEIGHT)))
         itens_selecionados = selecionar_ataques_eficazes_e_aleatorios(enemy_name)
         resultado = battle_screen(
             self,
@@ -464,6 +491,9 @@ class Game:
         self.enemy = pygame.sprite.LayeredUpdates()
         self.portals = pygame.sprite.LayeredUpdates()
         modulo.create_tiled_map(self, 0, [False], [True], {}, [])
+        if TRAILER and self.mapa_atual:
+            # no trailer, a tenda ganha a própria câmera (centralizada na tela larga)
+            self.camera = Camera(len(self.mapa_atual[0]) * TILESIZE, len(self.mapa_atual) * TILESIZE)
 
     def draw(self):
         self.base_surface.fill(BLACK)
@@ -522,7 +552,7 @@ class Game:
             quit_text = button_font.render("Fechar Jogo", True, BLACK)
             self.base_surface.blit(quit_text, quit_text.get_rect(center=self.quit_button_rect_menu.center))
         
-        if self.mapa_atual_index != 4:
+        if self.mapa_atual_index != 4 and not (TRAILER and self.mapa_atual_index is None):
             restantes = len(self.enemy)
             total = getattr(self, "inimigos_total", restantes)
             if total > 0:
@@ -682,7 +712,7 @@ class Game:
             tela.blit(subtitulo, subtitulo.get_rect(center=(W // 2, 216)))
 
             # a Nala respirando sobre a plataforma
-            pygame.draw.rect(tela, AZUL, (256, 444, 128, 8))
+            pygame.draw.rect(tela, AZUL, (W // 2 - 64, 444, 128, 8))
             if nala:
                 resp = 3 if int(t * 1.6) % 2 else 0
                 tela.blit(nala, (W // 2 - nala.get_width() // 2, 444 - nala.get_height() + resp))

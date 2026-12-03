@@ -693,6 +693,12 @@ class Camera:
         y = min(0, y)
         x = max(-(self.width - BASE_WIN_WIDTH), x)
         y = max(-(self.height - BASE_WIN_HEIGHT), y)
+        if TRAILER:
+            # no trailer, um mapa menor que a tela (as tendas) fica centralizado
+            if self.width < BASE_WIN_WIDTH:
+                x = int(BASE_WIN_WIDTH - self.width) // 2
+            if self.height < BASE_WIN_HEIGHT:
+                y = int(BASE_WIN_HEIGHT - self.height) // 2
         self.camera = pygame.Rect(x, y, self.width, self.height)
     def get_screen_pos(self, rect):
         return rect.centerx + self.camera.x, rect.centery + self.camera.y
