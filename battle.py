@@ -12,7 +12,14 @@ dialog_font = pygame.font.SysFont("arial", 16)
 small_button_font = pygame.font.SysFont("arial", 14)
 
 def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, bg_img, itens_selecionados, main_game_over_func, inventario_cura):
-    surface = game.base_surface
+    # tela: a tela base inteira (854 px no trailer); surface: a área 640x480 da
+    # batalha, centralizada. Fora do trailer as duas têm o mesmo tamanho.
+    tela = game.base_surface
+    surface = tela.subsurface((BATTLE_OFFSET_X, 0, BATTLE_WIDTH, int(BASE_WIN_HEIGHT)))
+
+    def mouse_batalha():
+        mx, my = game.get_scaled_mouse_pos()
+        return mx - BATTLE_OFFSET_X, my
 
     if not hasattr(enemy, "max_hp"): enemy.max_hp = enemy.hp
     if not hasattr(enemy, "damage_flash"): enemy.damage_flash = 0
@@ -47,7 +54,7 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
 
     def draw_dialog_box(message):
         box_width, box_height = 220, 90
-        box_x, box_y = BASE_WIN_WIDTH - box_width - 10, BASE_WIN_HEIGHT - box_height - 10
+        box_x, box_y = BATTLE_WIDTH - box_width - 10, BASE_WIN_HEIGHT - box_height - 10
         pygame.draw.rect(surface, WHITE, (box_x, box_y, box_width, box_height), border_radius=8)
         pygame.draw.rect(surface, BLACK, (box_x, box_y, box_width, box_height), 2)
         for i, line in enumerate(message.split('\n')):
@@ -148,10 +155,10 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
         draw_text(f"{texto}", btn_x + 10, btn_y + 5)
 
     def draw_text_centered(text, font, color):
-        surface.fill(BLACK)
+        tela.fill(BLACK)
         rendered = font.render(text, True, color)
         rect = rendered.get_rect(center=(BASE_WIN_WIDTH // 2, BASE_WIN_HEIGHT // 2))
-        surface.blit(rendered, rect)
+        tela.blit(rendered, rect)
 
     def fade_text(text):
         font_intro = pygame.font.SysFont("arial", 32)
@@ -167,11 +174,11 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
 
     def transition_to_battle():
         for alpha in range(0, 256, 16):
-            surface.blit(bg_img, (0,0))
+            tela.blit(bg_img, (0,0))
             veil = pygame.Surface((BASE_WIN_WIDTH, BASE_WIN_HEIGHT))
             veil.fill(BLACK)
             veil.set_alpha(255 - alpha)
-            surface.blit(veil, (0,0))
+            tela.blit(veil, (0,0))
             game._render_final_screen()
             game.clock.tick(60)
 
@@ -231,7 +238,9 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
 
     def ataque_do_jogador(item_usado, inimigo):
         nonlocal boss_estado
-        if inimigo.nome == "Rei Mundiça":
+        if TRAILER_SEM_DESVIO:
+            pass
+        elif inimigo.nome == "Rei Mundiça":
             if random.random() < 0.20:
                 return "desviou", 0
         else:
@@ -243,7 +252,7 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
 
         if inimigo.nome == "Rei Mundiça":
             x_rei, y_rei = 420, 60
-            inimigo.tomar_dano(dano, surface, x_rei, y_rei, font, draw_hp_bar)
+            inimigo.tomar_dano(dano, surface, x_rei, y_rei, font, draw_hp_bar, render=game._render_final_screen)
         else:
             inimigo.hp -= dano
             inimigo.hp = max(inimigo.hp, 0)
@@ -275,10 +284,10 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
     show_battle_intro(enemy.nome)
 
     while running:
-        mouse_pos = game.get_scaled_mouse_pos()
+        mouse_pos = mouse_batalha()
         now = pygame.time.get_ticks()
 
-        surface.blit(bg_img, (0, 0))
+        tela.blit(bg_img, (0, 0))
 
         if player_damage_flash % 2 == 1:
             tinted = player_img.copy(); tinted.fill((255, 0, 0, 100), special_flags=pygame.BLEND_RGBA_MULT); surface.blit(tinted, (110, 240))
@@ -319,7 +328,7 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
                 running = False
                 game.running = False
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                click_pos = game.get_scaled_mouse_pos()
+                click_pos = mouse_batalha()
                 btn_x, btn_y, btn_w, btn_h = 410, 335, 130, 30
                 if pygame.Rect(btn_x, btn_y, btn_w, btn_h).collidepoint(click_pos):
                     modo_cura = not modo_cura

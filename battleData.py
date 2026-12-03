@@ -24,10 +24,17 @@ class ReiMundicaBattle(EnemyBattle):
 
     def ataque_aleatorio(self):
         nomes_ataques = list(self.ataques.keys())
+        if TRAILER_REI_GOLPES:
+            # modo de gravação: golpes do Rei em uma sequência fixa
+            golpes = [g for g in TRAILER_REI_GOLPES if g in self.ataques]
+            if golpes:
+                self.golpe_trailer = getattr(self, "golpe_trailer", -1) + 1
+                nome = golpes[self.golpe_trailer % len(golpes)]
+                return nome, self.ataques[nome]["dano"]
         nome = random.choice(nomes_ataques)
         return nome, self.ataques[nome]["dano"]
 
-    def tomar_dano(self, dano, screen=None, x=None, y=None, font=None, draw_hp_bar=None):
+    def tomar_dano(self, dano, screen=None, x=None, y=None, font=None, draw_hp_bar=None, render=None):
         self.vida -= dano
         if self.vida < 0:
             self.vida = 0
@@ -40,14 +47,14 @@ class ReiMundicaBattle(EnemyBattle):
                 screen is not None and x is not None and y is not None
                 and font is not None and draw_hp_bar is not None
             ):
-                self.animar_regeneracao_visual(screen, x, y, font, draw_hp_bar)
+                self.animar_regeneracao_visual(screen, x, y, font, draw_hp_bar, render)
             self.vida = self.vida_max
             self.hp = self.vida_max
         if self.regenerou and self.vida < 0:
             self.vida = 0
             self.hp = 0
 
-    def animar_regeneracao_visual(self, screen, x, y, font, draw_hp_bar):
+    def animar_regeneracao_visual(self, screen, x, y, font, draw_hp_bar, render=None):
         import pygame
         fundo = screen.copy()
         for i in range(0, self.vida_max + 1, 2):
@@ -55,7 +62,12 @@ class ReiMundicaBattle(EnemyBattle):
             self.hp = i
             screen.blit(fundo, (0, 0))
             draw_hp_bar(self.nome, x, y, self.vida, self.vida_max)
-            pygame.display.update()
+            # render amplia a tela base para a janela; sem ele a animação não aparecia
+            if render is not None:
+                render()
+            else:
+                pygame.display.update()
+            pygame.event.pump()
             pygame.time.delay(60)
         self.vida = self.vida_max
         self.hp = self.vida_max
@@ -76,6 +88,11 @@ class ItemCura:
         self.cura = cura
 
 def selecionar_ataques_eficazes_e_aleatorios(enemy_name):
+    if TRAILER_ITENS:
+        # modo de gravação: os 4 itens oferecidos são fixos, na ordem pedida
+        fixos = [itens[nome] for nome in TRAILER_ITENS if nome in itens][:4]
+        if fixos:
+            return fixos
     todos_itens = list(itens.values())
     eficazes = sorted(
         todos_itens,

@@ -66,7 +66,7 @@ def create_tiled_map(game, mapa_atual_index, mapas_visitados, fases, enemies, it
                     Ground2(game, j, i)
             if column == "E" and fases[mapa_atual_index]:
                 enemy_names = [k for k in enemies.keys() if k != "Rei Mundiça"]
-                enemy_name = random.choice(enemy_names)
+                enemy_name = escolher_germe(enemy_names, len(game.enemy))
                 game.battle_enemy = Enemy(game, j, i, enemy_name)
             if column == "t":
                 Tree1(game, j, i)
