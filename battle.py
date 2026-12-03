@@ -55,7 +55,13 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
         hp_ratio = hp / max_hp if max_hp > 0 else 0
         pygame.draw.rect(surface, WHITE, (x - 8, y - 28, 170, 70))
         pygame.draw.rect(surface, BLACK, (x - 8, y - 28, 170, 70), 2)
-        draw_text(name, x, y - 24)
+        # nomes longos (como "Bactéria de Resfriado") usam uma fonte menor para caber na caixa
+        fonte_nome = font
+        for tam in (20, 18, 17, 16):
+            fonte_nome = font if tam == 20 else pygame.font.SysFont("arial", tam)
+            if fonte_nome.size(name)[0] <= 154:
+                break
+        draw_text(name, x, y - 24, fonte_nome)
         pygame.draw.rect(surface, RED, (x, y, bar_width, bar_height))
         pygame.draw.rect(surface, GREEN, (x, y, bar_width * hp_ratio, bar_height))
         draw_text(f"HP: {int(hp)}/{int(max_hp)}", x, y + 14, font)
