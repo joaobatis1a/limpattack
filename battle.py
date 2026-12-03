@@ -303,13 +303,15 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
 
         tela.blit(bg_img, (0, 0))
 
+        # convert_alpha() troca a cor transparente (colorkey) por alfa zero; sem isso a
+        # tinta vermelha pinta também o fundo e aparece um quadrado vermelho atrás do sprite
         if player_damage_flash % 2 == 1:
-            tinted = player_img.copy(); tinted.fill((255, 0, 0, 100), special_flags=pygame.BLEND_RGBA_MULT); surface.blit(tinted, (110, 240))
+            tinted = player_img.convert_alpha(); tinted.fill((255, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT); surface.blit(tinted, (110, 240))
         else:
             surface.blit(player_img, (110, 240))
 
         if getattr(enemy, "damage_flash", 0) % 2 == 1:
-            tinted = enemy_img.copy(); tinted.fill((255, 0, 0, 100), special_flags=pygame.BLEND_RGBA_MULT); surface.blit(tinted, (400, 130))
+            tinted = enemy_img.convert_alpha(); tinted.fill((255, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT); surface.blit(tinted, (400, 130))
         else:
             surface.blit(enemy_img, (400, 130))
 
