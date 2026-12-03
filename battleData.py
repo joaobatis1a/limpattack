@@ -114,7 +114,7 @@ enemies = {
         "Gengivite": {"dano": 18, "probabilidade": 0.1}
     }),
     "Mão Podre": EnemyBattle("Mão Podre", 80, {
-        "Mãos Suja": {"dano": 5, "probabilidade": 0.5},
+        "Mãos Sujas": {"dano": 5, "probabilidade": 0.5},
         "Germes": {"dano": 10, "probabilidade": 0.3},
         "Doenças da Pele": {"dano": 12, "probabilidade": 0.15},
         "Infecção": {"dano": 25, "probabilidade": 0.05}

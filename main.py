@@ -491,8 +491,8 @@ class Game:
         self.enemy = pygame.sprite.LayeredUpdates()
         self.portals = pygame.sprite.LayeredUpdates()
         modulo.create_tiled_map(self, 0, [False], [True], {}, [])
-        if TRAILER and self.mapa_atual:
-            # no trailer, a tenda ganha a própria câmera (centralizada na tela larga)
+        if self.mapa_atual:
+            # a tenda ganha a própria câmera, em vez de usar a do mapa de fora
             self.camera = Camera(len(self.mapa_atual[0]) * TILESIZE, len(self.mapa_atual) * TILESIZE)
 
     def draw(self):
@@ -552,7 +552,8 @@ class Game:
             quit_text = button_font.render("Fechar Jogo", True, BLACK)
             self.base_surface.blit(quit_text, quit_text.get_rect(center=self.quit_button_rect_menu.center))
         
-        if self.mapa_atual_index != 4 and not (TRAILER and self.mapa_atual_index is None):
+        # sem contador no mapa do Rei e dentro das tendas
+        if self.mapa_atual_index not in (4, None):
             restantes = len(self.enemy)
             total = getattr(self, "inimigos_total", restantes)
             if total > 0:

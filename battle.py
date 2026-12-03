@@ -9,6 +9,14 @@ pygame.font.init()
 
 font = pygame.font.SysFont("arial", 20)
 dialog_font = pygame.font.SysFont("arial", 16)
+# fontes menores para as linhas que não cabem na caixa de diálogo
+dialog_fonts_menores = [pygame.font.SysFont("arial", tam) for tam in (15, 14, 13, 12)]
+
+def fonte_que_cabe(texto, largura):
+    for fnt in [dialog_font] + dialog_fonts_menores:
+        if fnt.size(texto)[0] <= largura:
+            return fnt
+    return dialog_fonts_menores[-1]
 small_button_font = pygame.font.SysFont("arial", 14)
 
 def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, bg_img, itens_selecionados, main_game_over_func, inventario_cura):
@@ -58,7 +66,7 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
         pygame.draw.rect(surface, WHITE, (box_x, box_y, box_width, box_height), border_radius=8)
         pygame.draw.rect(surface, BLACK, (box_x, box_y, box_width, box_height), 2)
         for i, line in enumerate(message.split('\n')):
-            draw_text(line, box_x + 8, box_y + 8 + i * 18, dialog_font)
+            draw_text(line, box_x + 8, box_y + 8 + i * 18, fonte_que_cabe(line, box_width - 14))
 
     def draw_attack_buttons(moves, mouse_pos):
         container_x = 10
@@ -354,11 +362,13 @@ def battle_screen(game, player_hp, player_max_hp, enemy, enemy_img, player_img, 
                                     break
 
         if battle_phase == 1 and now - phase_timer > phase_delay:
+            vida_antes = enemy.hp
             resultado_ataque, dano = ataque_do_jogador(current_item, enemy)
             if resultado_ataque == "desviou":
                 message = f"E {enemy.nome}...\nDesviou do ataque!"
             else:
-                if dano >= enemy.hp:
+                # compara com a vida de antes do golpe: crítico é o golpe que derrota
+                if dano >= vida_antes:
                     eficiencia_msg = "Dano crítico! Muito bem!"
                 elif dano >= 0.6 * enemy.max_hp:
                     eficiencia_msg = "O ataque foi MUITO EFICIENTE!"
